@@ -1,10 +1,33 @@
+-- Active: 1748661354164@@ep-frosty-dream-a8wtumne-pooler.eastus2.azure.neon.tech@5432@Comic
 -- Xóa bảng nếu đã tồn tại
 DROP TABLE IF EXISTS ComicFavor;
 DROP TABLE IF EXISTS CommentComic;
 DROP TABLE IF EXISTS LevelUser;
 DROP TABLE IF EXISTS NameLevel;
 DROP TABLE IF EXISTS Users;
+DROP TABLE IF EXISTS Comics;
 
+-- Tạo bảng Comics
+CREATE TABLE Comics (
+    ID_Comic SERIAL PRIMARY KEY,
+    TypeName VARCHAR(100) NOT NULL, -- Loại truyện (VD: "all", "action", "romance")
+    Slug TEXT NOT NULL, -- Slug của truyện (VD: "su-tro-lai-cua-giao-su-runebound")
+    Title TEXT NOT NULL, -- Tên truyện (VD: "Sự Trở Lại Của Giáo Sư Runebound")
+    Image TEXT, -- URL hình ảnh truyện
+    ThumbUrl TEXT, -- Tên file hình ảnh (VD: "su-tro-lai-cua-giao-su-runebound-thumb.jpg")
+    ChaptersLatest JSONB, -- Danh sách chapter mới nhất (VD: [{"chapter_name": "44", "chapter_api_data": "..."}])
+    Categories JSONB, -- Danh sách danh mục (VD: ["action"])
+    Status VARCHAR(50), -- Trạng thái truyện (VD: "ongoing")
+    SubDocQuyen BOOLEAN DEFAULT FALSE, -- Trạng thái độc quyền
+    ApiID TEXT, -- ID từ API (VD: "67c0595ca4a4a602fb8a13db")
+    UpdatedAt TIMESTAMP, -- Thời gian cập nhật truyện từ API
+    LastFetched TIMESTAMP, -- Thời gian fetch từ API lần cuối
+    CONSTRAINT unique_slug_typename UNIQUE (Slug, TypeName) -- Đảm bảo slug + typeName là duy nhất
+);
+
+-- Tạo index để tối ưu truy vấn
+CREATE INDEX idx_comics_typename ON Comics (TypeName);
+CREATE INDEX idx_comics_slug ON Comics (Slug);
 
 -- Tạo bảng Users
 CREATE TABLE Users (
