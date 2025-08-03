@@ -15,7 +15,7 @@ class ComicModel {
                  WHERE Slug = $1 AND TypeName = $2`,
                 [slug, typeName]
             );
-            return result.rows.length > 0; // Nếu có bản ghi, trả về true
+            return result.rows.length > 0;
         } catch (err) {
             console.error('Lỗi khi kiểm tra truyện:', err);
             throw new Error('Lỗi khi kiểm tra truyện');
@@ -25,17 +25,6 @@ class ComicModel {
     /**
      * Lưu hoặc cập nhật truyện vào bảng Comics
      * @param {Object} comicData - Dữ liệu truyện
-     * @param {string} comicData.typeName - Loại truyện
-     * @param {string} comicData.slug - Slug của truyện
-     * @param {string} comicData.title - Tiêu đề truyện
-     * @param {string} comicData.image - URL hình ảnh
-     * @param {string} comicData.thumbUrl - Tên file hình ảnh
-     * @param {Array} comicData.chaptersLatest - Danh sách chapter mới nhất
-     * @param {Array} comicData.categories - Danh sách danh mục
-     * @param {string} comicData.status - Trạng thái truyện
-     * @param {boolean} comicData.subDocQuyen - Trạng thái độc quyền
-     * @param {string} comicData.apiID - ID từ API
-     * @param {Date} comicData.updatedAt - Thời gian cập nhật
      */
     static async saveOrUpdateComic(comicData) {
         const {
@@ -105,21 +94,45 @@ class ComicModel {
     }
 
     /**
-     * Lấy danh sách truyện theo typeName
+     * Lấy danh sách truyện theo typeName với sắp xếp
      * @param {string} typeName - Loại truyện
      * @param {number} page - Trang hiện tại
      * @param {number} perPage - Số bản ghi mỗi trang
+     * @param {string} sortField - Tiêu chí sắp xếp (updatedAt, chapter, new)
+     * @param {string} sortDirection - Hướng sắp xếp (asc, desc)
      * @returns {Promise<Object>} - Danh sách truyện và thông tin phân trang
      */
-    static async getComicsByType(typeName, page = 1, perPage = 10) {
+    static async getComicsByType(typeName, page = 1, perPage = 24, sortField = 'updatedAt', sortDirection = 'desc') {
         try {
             const offset = (page - 1) * perPage;
-            const result = await pool.query(
-                `SELECT * FROM Comics WHERE TypeName = $1 
-                 ORDER BY UpdatedAt DESC 
-                 LIMIT $2 OFFSET $3`,
-                [typeName, perPage, offset]
-            );
+            let orderByClause;
+
+            // Xây dựng ORDER BY dựa trên sortField
+            switch (sortField) {
+                case 'updatedAt':
+                    orderByClause = `ORDER BY UpdatedAt ${sortDirection.toUpperCase()}`;
+                    break;
+                case 'chapter':
+                    // Sắp xếp theo chapter_name mới nhất trong ChaptersLatest (JSONB)
+                    orderByClause = `ORDER BY (ChaptersLatest->0->>'chapter_name')::FLOAT ${sortDirection.toUpperCase()} NULLS LAST`;
+                    break;
+                case 'new':
+                    // Đưa truyện chưa có chapter lên đầu (DESC) hoặc xuống cuối (ASC), sau đó sắp xếp theo UpdatedAt
+                    orderByClause = `ORDER BY (CASE WHEN ChaptersLatest IS NULL OR ChaptersLatest = '[]' THEN 0 ELSE 1 END) ${sortDirection === 'desc' ? 'ASC' : 'DESC'}, 
+                                    UpdatedAt ${sortDirection.toUpperCase()}`;
+                    break;
+                default:
+                    orderByClause = `ORDER BY UpdatedAt DESC`;
+            }
+
+            const query = `
+                SELECT * FROM Comics 
+                WHERE TypeName = $1 
+                ${orderByClause} 
+                LIMIT $2 OFFSET $3
+            `;
+            const result = await pool.query(query, [typeName, perPage, offset]);
+
             const totalResult = await pool.query(
                 `SELECT COUNT(*) FROM Comics WHERE TypeName = $1`,
                 [typeName]

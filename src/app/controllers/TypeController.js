@@ -8,14 +8,12 @@ class TypeController {
 
     // [POST] /api/type
     async callAPI(req, res) {
-        const { typeName, page = 1 } = req.body; // Lấy typeName và page từ body
-        const perPage = 24; // Số bản ghi mỗi trang, có thể điều chỉnh
+        const { typeName, page = 1, sortField = 'updatedAt', sortDirection = 'desc' } = req.body; // Lấy thêm sortField và sortDirection
+        const perPage = 24; // Số bản ghi mỗi trang, tương ứng với frontend
 
         try {
-            // Lấy dữ liệu từ dtb
-            const data = await ComicModel.getComicsByType(typeName, page, perPage);
-
-            console.log(data);
+            // Lấy dữ liệu từ dtb với sắp xếp
+            const data = await ComicModel.getComicsByType(typeName, page, perPage, sortField, sortDirection);
 
             // Chuẩn bị dữ liệu trả về cho frontend
             const comics = data.comics.map(comic => ({
@@ -31,7 +29,7 @@ class TypeController {
                 updatedAt: comic.updatedat
             }));
 
-            // Giả lập image_comics (từ image của comics)
+            // Giả lập image_comics (từ thumb_url của comics)
             const image_comics = comics.map(comic => comic.thumb_url || '');
 
             // Giả lập titlePage_type và titlePage_slug
