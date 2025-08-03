@@ -259,8 +259,8 @@ body {
 
 .btn-up {
     position: fixed;
-    bottom: 3px;
-    right: 3px;
+    bottom: 5px;
+    right: 5px;
     background-color: #8383837e;
     color: rgba(255, 115, 0, 0.856);
     border: none;
