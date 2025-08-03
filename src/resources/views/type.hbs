@@ -1,13 +1,15 @@
 <div class="result-search-comic p-2">
     <div class="list m-2">
-        <h4 class="mb-3" style="color: rgb(0, 85, 255);">LuongSoSad - Thể loại >  [[ titlePage_type !== 'all' ? titlePage_type : 'Tất cả' ]]</h4>
+        <h4 class="mb-3" style="color: rgb(0, 85, 255);">LuongSoSad - Thể loại > [[ titlePage_type !== 'all' ?
+            titlePage_type : 'Tất cả' ]]</h4>
 
 
         <!-- Danh sách truyện -->
         <div class="d-flex justify-content-between" style="width: 100%;">
             <div class="list-comic">
                 <div class=" mb-4">
-                    <h4 class="mb-3 text-center fw-semibold">[[ titlePage_type !== 'all' ? 'Thể loại truyện tranh: ' + titlePage_type : 'Tất cả thể loại truyện tranh' ]]</h4>
+                    <h4 class="mb-3 text-center fw-semibold">[[ titlePage_type !== 'all' ? 'Thể loại truyện tranh: ' +
+                        titlePage_type : 'Tất cả thể loại truyện tranh' ]]</h4>
 
                     <!-- Tabs: Tất cả, Hoàn thành, Đang tiến hành -->
                     <div class="d-flex justify-content-center mb-3">
@@ -81,9 +83,15 @@
                     </div>
                 </div>
                 <div class="d-flex justify-content-center" style="width: 100%;">
+                    <div v-if="fetching" class="d-flex justify-content-center align-items-center"
+                        style="height: 200px;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden"></span>
+                        </div>
+                    </div>
                     <div v-if="!fetching" class="row">
                         <div class="col-8 col-sm-6 col-md-4 col-lg-3 mb-4 col-xl-custom-type"
-                            v-for="(comic, index) in comics_type_result_paginated" :key="index">
+                            v-for="(comic, index) in comics_type_result_paginated" :key="comic.slug">
                             <div class="card-comic">
                                 <div class="card-comic-img">
                                     <a :href="DOMAIN+'detail-comic?id=' + comic.slug">
@@ -129,7 +137,8 @@
             <div class="list-type">
                 <div class="list-btn" style="width: 320px; margin-left: 20px;">
                     <h5 style="margin-left: 10px; color: blue;">Thể loại</h5>
-                    <a :href="DOMAIN+'type?name=' + 'all' +'&page=1'" class="btn type-btn" style="width: 100%;" :class="{active : titlePage_slug == 'all'}">Tất
+                    <a :href="DOMAIN+'type?name=' + 'all' +'&page=1'" class="btn type-btn" style="width: 100%;"
+                        :class="{active : titlePage_slug == 'all'}">Tất
                         cả</a>
                     <a v-for="type in comics_type" class="btn type-btn" :class="{active : titlePage_slug == type.slug}"
                         :href="DOMAIN+'type?name=' + type.slug+'&page=1'">[[ type.name ]]</a>
